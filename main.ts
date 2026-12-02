@@ -24,8 +24,19 @@ const X_POST_URL = /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/[0-9]+$/;
 const postPath = join(BOT_DIR, "POST.json");
 const post = JSON.parse(readFileSync(postPath, "utf8")) as { url?: unknown };
 
-if (typeof post.url !== "string" || !X_POST_URL.test(post.url)) {
+if (typeof post.url !== "string") {
   throw new Error("POST.json must name one X post URL");
+}
+
+if (!X_POST_URL.test(post.url)) {
+  throw new Error(
+    "POST.json URL must be an X post URL of the form https://x.com/<handle>/status/<numeric id>"
+  );
+}
+
+const statusId = post.url.split("/status/")[1];
+if (!/^[0-9]+$/.test(statusId)) {
+  throw new Error(`X post status id must be numeric, got: ${statusId}`);
 }
 
 mkdirSync(OUTPUT_DIR, { recursive: true });
